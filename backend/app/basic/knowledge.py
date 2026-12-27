@@ -134,7 +134,76 @@ GENERAL = [
     {"k": ["prime number", "primes"], "a": "A **prime number** has exactly two divisors: 1 and itself. The first primes are 2, 3, 5, 7, 11, 13, 17, 19, 23, 29."},
 ]
 
+MORE = [
+    # money and finance (general information, not financial advice)
+    {"k": ["inflation"], "a": "**Inflation** is the general rise in prices over time, which means the same money buys less. Central banks usually aim for low, stable inflation (often around 2% a year)."},
+    {"k": ["compound interest"], "a": "**Compound interest** is interest earned on both the original amount and on interest already added. Formula: A = P × (1 + r/n)^(n·t), where P is the principal, r the yearly rate, n compounding periods per year and t years. Example: 10,000 at 8% yearly for 10 years ≈ 21,589."},
+    {"k": ["simple interest"], "a": "**Simple interest** = principal × rate × time. Example: 10,000 at 8% for 3 years = 2,400 interest."},
+    {"k": ["emi", "loan emi", "monthly installment"], "a": "An **EMI** (equated monthly instalment) is the fixed monthly loan payment: EMI = P × r × (1+r)^n / ((1+r)^n − 1), with P the loan, r the monthly rate (yearly rate ÷ 12) and n the number of months."},
+    {"k": ["credit score", "cibil"], "a": "A **credit score** summarises how reliably you repay debt; lenders use it to decide loans and rates. Paying on time, keeping card balances low and not applying for many loans at once help it. (General information, not financial advice.)"},
+    {"k": ["mutual fund"], "a": "A **mutual fund** pools money from many investors to buy a portfolio of stocks, bonds or both, managed by professionals. Returns are not guaranteed. (General information, not financial advice.)"},
+    {"k": ["sip", "systematic investment plan"], "a": "A **SIP** (systematic investment plan) invests a fixed amount in a mutual fund at regular intervals, usually monthly, which spreads purchases over time. (General information, not financial advice.)"},
+    {"k": ["stock", "stocks", "stock market", "share market"], "a": "A **stock (share)** is a small piece of ownership in a company. Its price moves with supply, demand and the company's prospects. (General information, not financial advice.)"},
+    {"k": ["bond", "bonds"], "a": "A **bond** is a loan you give to a government or company, which pays interest and returns the amount at maturity. Usually less risky than stocks."},
+    {"k": ["emergency fund"], "a": "An **emergency fund** is savings kept for unexpected costs; a common guideline is 3–6 months of essential expenses in an easily accessible account. (General information, not financial advice.)"},
+    {"k": ["budget", "50 30 20", "budgeting"], "a": "A common budgeting rule is **50/30/20**: about 50% of take-home pay for needs, 30% for wants and 20% for savings or debt repayment. Adjust it to your situation."},
+    {"k": ["gdp"], "a": "**GDP** (gross domestic product) is the total value of goods and services produced in a country in a period, used to measure the size of an economy."},
+    # technology
+    {"k": ["cloud", "cloud computing"], "a": "**Cloud computing** means using computing power, storage or software over the internet from providers like AWS, Azure or Google Cloud, instead of your own hardware."},
+    {"k": ["api"], "a": "An **API** (application programming interface) is a defined way for programs to talk to each other, for example an app asking a weather service for today's forecast."},
+    {"k": ["sql", "database"], "a": "A **database** stores data in an organised way. **SQL** is the language used to query relational databases such as PostgreSQL, MySQL and SQLite, e.g. `SELECT name FROM users WHERE age > 30;`."},
+    {"k": ["linux"], "a": "**Linux** is a free, open-source operating system kernel; distributions like Ubuntu and Fedora build full systems on it. It runs most servers and Android phones."},
+    {"k": ["git", "github", "version control"], "a": "**Git** is a version-control system that records changes to files so you can review history, branch and merge work. **GitHub** hosts Git repositories online."},
+    {"k": ["vpn"], "a": "A **VPN** (virtual private network) encrypts your internet traffic between your device and the VPN server, hiding it from the local network; it does not make you fully anonymous."},
+    {"k": ["phishing", "scam email", "scam"], "a": "**Phishing** is a scam where messages pretend to be from a trusted source to steal passwords or money. Check the sender, don't click unexpected links, never share one-time codes, and log in by typing the site address yourself."},
+    {"k": ["two factor", "2fa", "two-factor authentication", "mfa"], "a": "**Two-factor authentication (2FA)** adds a second step to logging in, such as a code from an app or a security key, so a stolen password alone isn't enough. Turn it on for email and banking first."},
+    {"k": ["wifi", "wi-fi", "router"], "a": "**Wi-Fi** connects devices to a network by radio through a router. For security, use WPA2 or WPA3, a strong password, and change the router's default admin password."},
+    {"k": ["backup", "back up"], "a": "A good backup habit is the **3-2-1 rule**: 3 copies of important data, on 2 different kinds of storage, with 1 copy off-site (or in the cloud)."},
+    {"k": ["url", "domain", "dns"], "a": "A **URL** is a web address (like https://example.com/page). The **domain** is the name part (example.com), and **DNS** translates domain names into the numeric IP addresses computers use."},
+    {"k": ["ip address"], "a": "An **IP address** is a numeric label that identifies a device on a network, like 192.168.1.10 (IPv4) or a longer IPv6 address."},
+    {"k": ["llm", "large language model", "chatbot", "how does chatgpt work"], "a": "A **large language model (LLM)** is an AI trained on huge amounts of text to predict the next word; that lets it answer questions, write and summarise. It can sound confident while being wrong, so check important facts."},
+    {"k": ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"], "a": "Storage units: 1 byte = 8 bits; 1 KB ≈ 1,000 bytes, 1 MB ≈ 1,000 KB, 1 GB ≈ 1,000 MB, 1 TB ≈ 1,000 GB (in binary units, multiples of 1,024)."},
+    # health basics (general information, not medical advice)
+    {"k": ["bmi", "body mass index"], "a": "**BMI** = weight (kg) ÷ height (m)². For adults, 18.5–24.9 is the usual 'healthy' range; it's a rough screening tool that doesn't account for muscle. (General information, not medical advice.)"},
+    {"k": ["blood pressure", "normal blood pressure"], "a": "For adults, blood pressure below about **120/80 mmHg** is generally considered normal. Readings consistently at 130/80 or above are worth discussing with a doctor. (General information, not medical advice.)"},
+    {"k": ["body temperature", "normal temperature", "fever"], "a": "Normal body temperature is about **37 °C (98.6 °F)**, varying a little through the day. A temperature of 38 °C (100.4 °F) or higher is usually considered a fever. (General information, not medical advice.)"},
+    {"k": ["sleep", "how much sleep"], "a": "Most adults need about **7–9 hours** of sleep a night; teenagers need more (about 8–10). (General information, not medical advice.)"},
+    {"k": ["exercise", "how much exercise"], "a": "Health guidelines for adults suggest at least **150 minutes of moderate activity a week** (like brisk walking) plus muscle-strengthening twice a week. (General information, not medical advice.)"},
+    {"k": ["calories", "calorie"], "a": "A **calorie** (kcal on food labels) measures energy in food. Adult needs vary widely, roughly 1,800–2,500 kcal a day depending on size, sex and activity. (General information, not medical advice.)"},
+    {"k": ["first aid", "cpr"], "a": "In an emergency, call your local emergency number first (112 in India and Europe, 911 in the US). For an unresponsive adult who isn't breathing normally, push hard and fast in the centre of the chest about 100–120 times a minute until help arrives. (General information; take a certified first-aid course.)"},
+    # science
+    {"k": ["newton laws", "newton's laws", "laws of motion"], "a": "**Newton's laws of motion:** 1) an object stays at rest or keeps moving unless a force acts on it; 2) force = mass × acceleration (F = ma); 3) every action has an equal and opposite reaction."},
+    {"k": ["e mc2", "e=mc2", "relativity"], "a": "**E = mc²** (Einstein) says mass and energy are equivalent: energy equals mass times the speed of light squared. Special relativity also says time and space depend on the observer's speed."},
+    {"k": ["evolution", "natural selection"], "a": "**Evolution** is the change in living things over generations. Through **natural selection** (Darwin), traits that help survival and reproduction become more common."},
+    {"k": ["climate change", "global warming", "greenhouse effect"], "a": "**Climate change** is the long-term warming of Earth, mainly caused by greenhouse gases (like CO₂ from burning fossil fuels) trapping heat in the atmosphere. Global average temperature has risen roughly 1.1–1.3 °C since pre-industrial times."},
+    {"k": ["electricity", "voltage", "current"], "a": "**Voltage** (volts) is electrical 'pressure', **current** (amps) is the flow of charge and **resistance** (ohms) opposes it. Ohm's law: V = I × R. Power: P = V × I (watts)."},
+    {"k": ["light year", "light-year"], "a": "A **light-year** is the distance light travels in one year: about **9.46 trillion km** (5.88 trillion miles)."},
+    {"k": ["black hole"], "a": "A **black hole** is a region of space where gravity is so strong that nothing, not even light, can escape. They form when very massive stars collapse."},
+    {"k": ["vaccine", "vaccines"], "a": "A **vaccine** trains the immune system to recognise a germ (using a harmless piece or weakened form of it), so the body can fight the real infection faster. (General information, not medical advice.)"},
+    # history and world
+    {"k": ["united nations", "un"], "a": "The **United Nations** was founded in **1945** to promote peace and cooperation; it has 193 member states and its headquarters is in New York."},
+    {"k": ["internet invented", "world wide web invented", "tim berners-lee"], "a": "The internet grew out of ARPANET (1969). The **World Wide Web** was invented by **Tim Berners-Lee** in 1989 at CERN."},
+    {"k": ["french revolution"], "a": "The **French Revolution** began in **1789** and ended the absolute monarchy in France."},
+    {"k": ["industrial revolution"], "a": "The **Industrial Revolution** began in Britain in the late 18th century (around 1760), shifting work from hand production to machines and factories."},
+    {"k": ["gandhi", "mahatma gandhi"], "a": "**Mahatma Gandhi** (1869–1948) led India's non-violent independence movement against British rule. His birthday, 2 October, is a national holiday in India."},
+    {"k": ["languages", "most spoken language"], "a": "By total speakers, **English** and **Mandarin Chinese** are the most spoken languages in the world; by native speakers, Mandarin is first, followed by Spanish."},
+    {"k": ["population", "world population"], "a": "The world population passed **8 billion** in late 2022. India and China are the most populous countries, each with over 1.4 billion people."},
+    {"k": ["time zones", "ist", "utc"], "a": "**UTC** is the world's reference time. India Standard Time (**IST**) is UTC+5:30, and India uses one time zone with no daylight saving."},
+]
+
 CAPITALS = {
+    "algeria": "Algiers", "angola": "Luanda", "bhutan": "Thimphu", "bolivia": "Sucre (constitutional) and La Paz (seat of government)",
+    "bulgaria": "Sofia", "cambodia": "Phnom Penh", "cameroon": "Yaoundé", "croatia": "Zagreb", "cuba": "Havana",
+    "czech republic": "Prague", "czechia": "Prague", "ecuador": "Quito", "estonia": "Tallinn", "fiji": "Suva",
+    "hungary": "Budapest", "iceland": "Reykjavík", "jamaica": "Kingston", "jordan": "Amman", "kazakhstan": "Astana",
+    "kuwait": "Kuwait City", "laos": "Vientiane", "latvia": "Riga", "lebanon": "Beirut", "lithuania": "Vilnius",
+    "luxembourg": "Luxembourg", "madagascar": "Antananarivo", "maldives": "Malé", "malta": "Valletta",
+    "mongolia": "Ulaanbaatar", "morocco": "Rabat", "mozambique": "Maputo", "myanmar": "Naypyidaw",
+    "oman": "Muscat", "panama": "Panama City", "paraguay": "Asunción", "romania": "Bucharest", "rwanda": "Kigali",
+    "senegal": "Dakar", "serbia": "Belgrade", "slovakia": "Bratislava", "slovenia": "Ljubljana",
+    "sudan": "Khartoum", "syria": "Damascus", "taiwan": None, "tanzania": "Dodoma", "tunisia": "Tunis",
+    "uganda": "Kampala", "uruguay": "Montevideo", "uzbekistan": "Tashkent", "venezuela": "Caracas",
+    "zambia": "Lusaka", "zimbabwe": "Harare", "north korea": "Pyongyang", "scotland": "Edinburgh", "wales": "Cardiff",
     "afghanistan": "Kabul", "argentina": "Buenos Aires", "australia": "Canberra", "austria": "Vienna",
     "bangladesh": "Dhaka", "belgium": "Brussels", "brazil": "Brasília", "canada": "Ottawa", "chile": "Santiago",
     "china": "Beijing", "colombia": "Bogotá", "denmark": "Copenhagen", "egypt": "Cairo", "ethiopia": "Addis Ababa",
@@ -152,4 +221,4 @@ CAPITALS = {
     "america": "Washington, D.C.", "vietnam": "Hanoi", "ukraine": "Kyiv", "israel": None,
 }
 
-ENTRIES = ARIA_HELP + SMALL_TALK + GENERAL
+ENTRIES = ARIA_HELP + SMALL_TALK + GENERAL + MORE

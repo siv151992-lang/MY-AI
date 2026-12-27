@@ -127,4 +127,16 @@ MIGRATIONS = [
 )""",
     "CREATE INDEX IF NOT EXISTS automation_runs_auto ON automation_runs(automation_id, created_at DESC)",
     "CREATE INDEX IF NOT EXISTS automation_runs_user ON automation_runs(user_id, created_at DESC)",
+    # 011 — personal knowledge base: the user's own question/answer entries
+    """CREATE TABLE IF NOT EXISTS knowledge_entries (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question   TEXT NOT NULL,
+  answer     TEXT NOT NULL,
+  tags       TEXT[] NOT NULL DEFAULT '{}',
+  uses       INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+)""",
+    "CREATE INDEX IF NOT EXISTS knowledge_user ON knowledge_entries(user_id, updated_at DESC)",
 ]

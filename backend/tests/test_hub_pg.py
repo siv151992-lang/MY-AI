@@ -302,3 +302,17 @@ def test_personal_instructions_apply_to_my_chats_and_tasks_only(env):
     fakes["anthropic"].systems.clear()
     _chat(c, conv["id"], "and RAM?")
     assert not any("three bullet points" in s for s in fakes["anthropic"].systems)
+
+
+def test_knowledge_entries_reach_the_ai_as_trusted_facts(env):
+    c, fakes, _ = env
+    c.post("/api/knowledge", json={"question": "What is our refund policy?", "answer": "Refunds within 14 days with receipt.",
+                                   "tags": ["refund", "returns"]}, headers=H)
+    c.post("/api/knowledge", json={"question": "Who is our accountant?", "answer": "Priya, priya@example.com"}, headers=H)
+    conv = c.post("/api/conversations", json={"model_id": "claude-sonnet"}, headers=H).json()
+    fakes["anthropic"].systems.clear()
+    ev = _chat(c, conv["id"], "A customer asks about our refund policy, what do I say?")
+    sys_prompt = next(s for s in fakes["anthropic"].systems if "knowledge base" in s)
+    assert "Refunds within 14 days with receipt." in sys_prompt and "Priya" not in sys_prompt
+    meta = next(e for e in ev if e["type"] == "done")["message"]["meta"]
+    assert meta["knowledge"][0]["question"] == "What is our refund policy?"

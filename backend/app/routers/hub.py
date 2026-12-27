@@ -78,6 +78,68 @@ async def put_instructions(body: InstructionsIn, user: dict = Depends(current_us
         raise _bad(e)
 
 
+# ------------------------------------------------------------------ knowledge base
+class KnowledgeIn(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
+    answer: str = Field(min_length=1, max_length=20_000)
+    tags: list[str] = Field(default_factory=list, max_length=30)
+
+
+class KnowledgeImport(BaseModel):
+    entries: list[dict] = Field(max_length=500)
+
+
+@router.get("/knowledge")
+async def list_knowledge(q: str | None = None, user: dict = Depends(current_user)):
+    from ..hub import knowledge
+    return await knowledge.list_entries(user["id"], q)
+
+
+@router.post("/knowledge")
+async def create_knowledge(body: KnowledgeIn, user: dict = Depends(current_user)):
+    from ..hub import knowledge
+    try:
+        return await knowledge.create(user["id"], body.model_dump())
+    except knowledge.KnowledgeError as e:
+        raise _bad(e)
+
+
+@router.put("/knowledge/{eid}")
+async def update_knowledge(eid: str, body: KnowledgeIn, user: dict = Depends(current_user)):
+    from ..hub import knowledge
+    try:
+        e = await knowledge.update(user["id"], eid, body.model_dump())
+    except knowledge.KnowledgeError as err:
+        raise _bad(err)
+    if not e:
+        raise HTTPException(404, "Entry not found")
+    return e
+
+
+@router.delete("/knowledge/{eid}")
+async def delete_knowledge(eid: str, user: dict = Depends(current_user)):
+    from ..hub import knowledge
+    if not await knowledge.delete(user["id"], eid):
+        raise HTTPException(404, "Entry not found")
+    return {"ok": True}
+
+
+@router.post("/knowledge/import")
+async def import_knowledge(body: KnowledgeImport, user: dict = Depends(current_user)):
+    from ..hub import knowledge
+    return await knowledge.import_entries(user["id"], body.entries)
+
+
+@router.get("/knowledge/export")
+async def export_knowledge(user: dict = Depends(current_user)):
+    from fastapi.responses import Response
+
+    from ..hub import knowledge
+    return Response(knowledge.to_json(await knowledge.list_entries(user["id"], limit=knowledge.MAX_ENTRIES)),
+                    media_type="application/json",
+                    headers={"Content-Disposition": 'attachment; filename="aria-knowledge.json"'})
+
+
 # ------------------------------------------------------------------ analytics
 @router.get("/analytics")
 async def analytics(days: int = Query(30, ge=1, le=365), scope: str = "me", user: dict = Depends(current_user)):

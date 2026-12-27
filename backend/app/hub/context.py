@@ -30,9 +30,14 @@ class HubContext:
 SKILL_IN_CHAT = "Placeholder {{input}} refers to the user's message in this turn."
 
 
-async def for_turn(user_id: str, conv: dict, skill_id: str | None = None) -> HubContext:
-    from . import custom_agents, instructions, integrations, projects, skills
+async def for_turn(user_id: str, conv: dict, skill_id: str | None = None, text: str = "") -> HubContext:
+    from . import custom_agents, instructions, integrations, knowledge, projects, skills
     hub = HubContext()
+    facts = [e for e in await knowledge.search(user_id, text, k=5) if e["coverage"] >= 0.25] if text else []
+    if facts:
+        hub.sections.append(knowledge.section(facts))
+        hub.meta["knowledge"] = [{"id": str(e["id"]), "question": e["question"]} for e in facts]
+        await knowledge.count_use([str(e["id"]) for e in facts])
     personal = await instructions.active_text(user_id)
     if personal:
         hub.sections.append(instructions.section(personal))

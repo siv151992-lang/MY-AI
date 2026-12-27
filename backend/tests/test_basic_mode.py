@@ -43,3 +43,24 @@ def test_honest_when_unknown_and_safe_math():
 def test_document_hits_are_quoted_with_source():
     out = engine.answer("refund policy", doc_hits=[{"filename": "terms.pdf", "page": 2, "content": "Refunds within 30 days."}])
     assert "Refunds within 30 days." in out and "terms.pdf, page 2" in out
+
+
+def test_users_own_knowledge_comes_first_and_needs_a_real_match():
+    mine = [{"question": "What are the shop opening hours?", "answer": "Mon-Sat 9:00-18:00, closed Sunday.",
+             "coverage": 0.67, "tags": []}]
+    out = engine.answer("what are your opening hours", kb_hits=mine)
+    assert "Mon-Sat 9:00-18:00" in out and "from your knowledge base" in out
+    weak = [{**mine[0], "coverage": 0.2}]
+    assert "Mon-Sat" not in engine.answer("what time do trains leave", kb_hits=weak)
+    assert "= **84**" in engine.answer("12*7", kb_hits=mine)  # math still wins
+
+
+@pytest.mark.parametrize("q,expect", [
+    ("what is compound interest", "Compound interest"),
+    ("capital of Kenya", "**Nairobi**"),
+    ("how do I spot phishing", "Phishing"),
+    ("what is a normal blood pressure", "120/80"),
+    ("how do I share a document", "Documents"),
+])
+def test_extended_built_in_facts(q, expect):
+    assert expect in engine.answer(q)

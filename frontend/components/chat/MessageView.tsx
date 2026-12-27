@@ -87,6 +87,7 @@ export function MessageView({ m, isLast, onRegenerate, busy, onOpenMemory, promp
             {m.content && <SpeakButton text={m.content} />}
             {m.model && <span className="ml-1 text-xs">{m.model}</span>}
             {m.skill && <span className="ml-1 text-xs">· skill: {m.skill}</span>}
+            {m.knowledge && m.knowledge.length > 0 && <a href="/knowledge" className="ml-1 text-xs hover:underline" title={m.knowledge.join("\n")}>· used {m.knowledge.length} knowledge entr{m.knowledge.length === 1 ? "y" : "ies"}</a>}
           </div>
         )}
       </div>
