@@ -156,7 +156,8 @@ def capital(text: str) -> str | None:
 
 
 # ------------------------------------------------------------------ answer
-def answer(text: str, *, name: str = "", now: datetime | None = None, doc_hits: list[dict] | None = None) -> str:
+def answer(text: str, *, name: str = "", now: datetime | None = None, doc_hits: list[dict] | None = None,
+           kb_hits: list[dict] | None = None) -> str:
     t = (text or "").strip()
     now = now or datetime.now(timezone.utc).astimezone()
     if not t:
@@ -171,10 +172,19 @@ def answer(text: str, *, name: str = "", now: datetime | None = None, doc_hits: 
     if TIME.search(t):
         return (f"It's **{now.strftime('%A, %d %B %Y')}**, **{now.strftime('%H:%M')}** "
                 f"({now.tzname() or 'server time'}, the time on the computer running Aria).")
-    for fn in (convert, calculate, capital):
+    for fn in (convert, calculate):
         out = fn(t)
         if out:
             return out
+    mine = [h for h in (kb_hits or []) if h.get("coverage", 0) >= 0.5]
+    if mine:  # the user's own knowledge base comes before built-in facts
+        best = mine[0]
+        more = [h["question"] for h in mine[1:3]]
+        return (best["answer"] + "\n\n— *from your knowledge base: “" + best["question"] + "”*"
+                + (("\n\nRelated entries: " + "; ".join(f"“{q}”" for q in more)) if more else ""))
+    out = capital(t)
+    if out:
+        return out
     entry, score = kb_search(t)
     if entry and score >= 0.8:
         return entry["a"] + ("" if entry in ENTRIES[:13] else MODE_NOTE)

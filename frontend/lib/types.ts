@@ -49,6 +49,7 @@ export type ChatMessage = {
   route?: import("./hub").Route | null;
   skill?: string | null;
   agent?: string | null;
+  knowledge?: string[];
 };
 
 export type ServerMessage = {
@@ -71,6 +72,7 @@ export type ServerMessage = {
     route?: import("./hub").Route;
     skill?: { id: string; name: string };
     agent?: { id: string; name: string };
+    knowledge?: { id: string; question: string }[];
   };
 };
 

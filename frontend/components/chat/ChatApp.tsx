@@ -24,7 +24,7 @@ function fromServer(m: ServerMessage): ChatMessage {
     memory: m.meta?.memory
       ? { used: m.meta.memory.ids.map((id) => ({ id })), recalled: m.meta.memory.recalled, compacted: m.meta.memory.compacted }
       : null,
-    route: m.meta?.route ?? null, skill: m.meta?.skill?.name ?? null,
+    route: m.meta?.route ?? null, skill: m.meta?.skill?.name ?? null, knowledge: m.meta?.knowledge?.map((k) => k.question),
   };
 }
 
@@ -174,7 +174,7 @@ export function ChatApp({ initialConversationId }: { initialConversationId: stri
       case "verification": patchLast((m) => ({ ...m, verification: { ok: ev.ok, issues: ev.issues ?? [] }, status: null })); break;
       case "reset": patchLast((m) => ({ ...m, content: "", revised: true })); break;
       case "error": patchLast((m) => ({ ...m, error: ev.message, status: null })); if (/No AI model is connected/.test(ev.message)) setSetupOpen(true); break;
-      case "done": patchLast((m) => ({ ...m, id: ev.message.id, model: ev.message.meta?.model, route: ev.message.meta?.route ?? m.route, skill: ev.message.meta?.skill?.name ?? null, status: null })); break;
+      case "done": patchLast((m) => ({ ...m, id: ev.message.id, model: ev.message.meta?.model, route: ev.message.meta?.route ?? m.route, skill: ev.message.meta?.skill?.name ?? null, knowledge: ev.message.meta?.knowledge?.map((k: any) => k.question), status: null })); break;
       case "route": patchLast((m) => ({ ...m, route: ev as any, status: `Routed to ${ev.model_id} (${ev.category}, ${ev.complexity})` })); break;
       case "route_fallback": patchLast((m) => ({ ...m, status: `${ev.from} failed, switching to ${ev.to}` })); break;
       case "memory_context":

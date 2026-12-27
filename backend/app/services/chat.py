@@ -81,13 +81,19 @@ async def _basic_turn(user: dict, conv: dict, text: str, file_ids: list[str], re
     else:
         prior = await db.list_messages(conv["id"])
         yield {"type": "user_saved", "message": await db.add_message(conv["id"], "user", text, file_ids)}
-    hits = []
+    hits, kb = [], []
     if not engine.calculate(text) and not engine.convert(text):
+        from ..hub import knowledge
+        kb = await knowledge.search(user["id"], text)
         try:
             hits = await engine.search_documents(user["id"], text)
         except Exception:  # noqa: BLE001 - documents are optional here
             log.exception("basic mode document search failed")
-    reply = engine.answer(text, name=user.get("name", ""), doc_hits=hits)
+    reply = engine.answer(text, name=user.get("name", ""), doc_hits=hits, kb_hits=kb)
+    used = [h for h in kb if h.get("coverage", 0) >= 0.5][:1]
+    if used and used[0]["answer"] in reply:
+        from ..hub import knowledge
+        await knowledge.count_use([str(used[0]["id"])])
     yield {"type": "token", "text": reply}
     msg = await db.add_message(conv["id"], "assistant", reply, [], {"model": "basic", "basic": True})
     yield {"type": "done", "message": msg}
@@ -199,7 +205,7 @@ async def respond(*, user: dict, conv: dict, text: str, file_ids: list[str], mod
         saved = await db.add_message(conv["id"], "user", text, file_ids)
         yield {"type": "user_saved", "message": saved}
 
-    hub = await hub_context.for_turn(user["id"], conv, skill_id)
+    hub = await hub_context.for_turn(user["id"], conv, skill_id, text=text)
     for err in hub.errors:
         yield {"type": "status", "text": err}
     if hub.model_id and wanted in (None, "auto") or hub.force_model:

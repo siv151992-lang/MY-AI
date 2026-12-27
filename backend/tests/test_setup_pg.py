@@ -130,3 +130,38 @@ def test_chat_works_in_basic_mode_without_any_model(app_env):
         assert "**Tokyo**" in r.text
         msgs = c.get(f"/api/conversations/{conv['id']}").json()["messages"]
         assert [m["role"] for m in msgs] == ["user", "assistant", "user", "assistant"]
+
+
+def test_personal_knowledge_base_crud_and_basic_mode_answers(app_env):
+    import json as _json
+
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    with TestClient(app) as c:
+        assert c.post("/api/auth/signup", json={"email": "k@example.com", "name": "Kay", "password": "password1234"},
+                      headers=H).status_code == 200
+        e = c.post("/api/knowledge", json={"question": "What are the shop opening hours?",
+                                            "answer": "Mon-Sat 9:00-18:00, closed Sunday.", "tags": ["Shop", "hours"]},
+                   headers=H).json()
+        assert e["tags"] == ["shop", "hours"]
+        assert c.post("/api/knowledge", json={"question": " ", "answer": "x"}, headers=H).status_code == 422
+        imp = c.post("/api/knowledge/import", json={"entries": [{"question": "Wi-Fi password at the office?", "answer": "Ask reception."},
+                                                                {"question": "", "answer": "bad"}]}, headers=H).json()
+        assert imp["added"] == 1 and len(imp["errors"]) == 1
+        assert [x["question"] for x in c.get("/api/knowledge", params={"q": "hours"}).json()] == ["What are the shop opening hours?"]
+        conv = c.post("/api/conversations", json={}, headers=H).json()
+        r = c.post(f"/api/conversations/{conv['id']}/messages", json={"content": "what are the opening hours?"}, headers=H)
+        done = next(_json.loads(l[6:]) for l in r.text.splitlines() if l.startswith("data: ") and '"done"' in l)
+        assert "Mon-Sat 9:00-18:00" in done["message"]["content"]
+        assert any(x["uses"] == 1 for x in c.get("/api/knowledge").json())  # the entry used for the answer is counted
+        upd = c.put(f"/api/knowledge/{e['id']}", json={"question": "Opening hours?", "answer": "9-17 daily", "tags": []}, headers=H)
+        assert upd.json()["answer"] == "9-17 daily"
+        exported = _json.loads(c.get("/api/knowledge/export").text)
+        assert {x["question"] for x in exported} == {"Opening hours?", "Wi-Fi password at the office?"}
+        assert c.delete(f"/api/knowledge/{e['id']}", headers=H).json()["ok"]
+        assert c.delete(f"/api/knowledge/{e['id']}", headers=H).status_code == 404
+        # another user can't see these entries
+        c.cookies.clear()
+        c.post("/api/auth/signup", json={"email": "other@example.com", "name": "O", "password": "password1234"}, headers=H)
+        assert c.get("/api/knowledge").json() == []
