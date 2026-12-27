@@ -1,4 +1,4 @@
-import { Activity, BarChart3, BookOpenCheck, Bot, Code2, FileText, FolderKanban, Home, MessageSquare, Plug, Sparkles,
+import { Activity, BarChart3, BookOpenCheck, Bot, Code2, FileText, FolderKanban, Home, MessageSquare, Plug, Settings, Sparkles,
   UserCog, Users, Workflow } from "lucide-react";
 
 export const NAV = [
@@ -16,4 +16,5 @@ export const NAV = [
   { href: "/integrations", label: "Integrations", icon: Plug },
   { href: "/tasks", label: "Tasks", icon: Activity },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];

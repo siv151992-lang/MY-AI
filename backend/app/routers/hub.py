@@ -57,6 +57,27 @@ async def put_prefs(body: RoutingPrefs, user: dict = Depends(current_user)):
     return (await routing.set_routing_prefs(user["id"], body.model_dump()))["routing"]
 
 
+# ------------------------------------------------------------------ personal instructions
+class InstructionsIn(BaseModel):
+    text: str = Field(default="", max_length=20_000)
+    enabled: bool = True
+
+
+@router.get("/me/instructions")
+async def get_instructions(user: dict = Depends(current_user)):
+    from ..hub import instructions
+    return {**await instructions.get(user["id"]), "template": instructions.TEMPLATE}
+
+
+@router.put("/me/instructions")
+async def put_instructions(body: InstructionsIn, user: dict = Depends(current_user)):
+    from ..hub import instructions
+    try:
+        return {**await instructions.save(user["id"], body.text, body.enabled), "template": instructions.TEMPLATE}
+    except ValueError as e:
+        raise _bad(e)
+
+
 # ------------------------------------------------------------------ analytics
 @router.get("/analytics")
 async def analytics(days: int = Query(30, ge=1, le=365), scope: str = "me", user: dict = Depends(current_user)):
