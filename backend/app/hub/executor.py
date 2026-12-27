@@ -75,7 +75,9 @@ async def execute(user_id: str, *, label: str, instructions: str, prompt: str, t
         pool[t.name] = t
     reg = ToolRegistry([pool[n] for n in tool_names if n in pool])
     missing = [n for n in tool_names if n not in pool]
-    ts = TaskSpec("task", label, instructions)
+    from . import instructions as personal
+    mine = await personal.active_text(user_id)
+    ts = TaskSpec("task", label, instructions + ("\n\n" + personal.section(mine) if mine else ""))
     out = await run_specialist(ts, llm, spec.model, prompt, reg, ToolContext(user_id=user_id, conversation_id=conversation_id),
                                emit or _noop, max_calls=max_calls, max_tokens=min(spec.max_tokens, 8192),
                                reasoning={"mode": spec.reasoning, "effort": "low"})

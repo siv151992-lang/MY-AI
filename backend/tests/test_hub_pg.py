@@ -272,3 +272,33 @@ def test_integrations_automations_webhooks_and_tasks(env):
     assert any(t["kind"] == "automation" and t["progress"]["total"] == 3 for t in snap["recent"])
     assert c.post(f"/api/tasks/automation/{run['id']}/cancel", headers=H).status_code == 409
     assert c.get("/api/voice/status").json()["server_transcription"] is False
+
+
+def test_personal_instructions_apply_to_my_chats_and_tasks_only(env):
+    c, fakes, _ = env
+    first = c.get("/api/me/instructions").json()
+    assert first["saved"] is False and first["enabled"] is False and "personal AI agent" in first["text"]
+    # Not saved yet: nothing is applied
+    conv = c.post("/api/conversations", json={"model_id": "claude-sonnet"}, headers=H).json()
+    _chat(c, conv["id"], "hello")
+    assert not any("personal instructions" in s for s in fakes["anthropic"].systems)
+
+    too_long = c.put("/api/me/instructions", json={"text": "x" * 8001, "enabled": True}, headers=H)
+    assert too_long.status_code == 422
+    saved = c.put("/api/me/instructions", json={"text": "Always answer in exactly three bullet points.", "enabled": True},
+                  headers=H).json()
+    assert saved["saved"] and saved["enabled"]
+    fakes["anthropic"].systems.clear()
+    ev = _chat(c, conv["id"], "what is a CPU")
+    assert any("Always answer in exactly three bullet points." in s for s in fakes["anthropic"].systems)
+    assert next(e for e in ev if e["type"] == "done")["message"]["meta"]["personal_instructions"] is True
+    # skills / agent tasks follow them too
+    fakes["anthropic"].systems.clear()
+    c.post("/api/skills/builtin:summarize/run", json={"values": {"input": "Some notes"}, "model_id": "claude-sonnet"}, headers=H)
+    assert any("Always answer in exactly three bullet points." in s for s in fakes["anthropic"].systems)
+
+    # switched off: no longer applied
+    c.put("/api/me/instructions", json={"text": "Always answer in exactly three bullet points.", "enabled": False}, headers=H)
+    fakes["anthropic"].systems.clear()
+    _chat(c, conv["id"], "and RAM?")
+    assert not any("three bullet points" in s for s in fakes["anthropic"].systems)

@@ -31,8 +31,12 @@ SKILL_IN_CHAT = "Placeholder {{input}} refers to the user's message in this turn
 
 
 async def for_turn(user_id: str, conv: dict, skill_id: str | None = None) -> HubContext:
-    from . import custom_agents, integrations, projects, skills
+    from . import custom_agents, instructions, integrations, projects, skills
     hub = HubContext()
+    personal = await instructions.active_text(user_id)
+    if personal:
+        hub.sections.append(instructions.section(personal))
+        hub.meta["personal_instructions"] = True
     try:
         hub.extra_tools = await integrations.tools_for_user(user_id, allow_writes=False)
     except Exception:  # noqa: BLE001
