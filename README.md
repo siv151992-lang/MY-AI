@@ -363,6 +363,18 @@ Open **Agent team** in the sidebar (`/team`), describe a goal, and a team of spe
 - **Single process.** Runs execute inside the backend process (2 at a time per user), and unfinished runs are marked failed after a restart.
 - **Conflict checks are capped.** At most 3 conflicts are checked with tools per run; any others are reported as unresolved.
 
+## Mac (one click)
+
+1. Install [Docker Desktop for Mac](https://www.docker.com/products/docker-desktop/), choosing **Apple chip** or **Intel chip**, and open it once.
+2. Unzip Aria and double-click **`aria.command`**. The first time, macOS may say it's from an unidentified developer: right-click the file, choose **Open**, then **Open** again.
+3. What the launcher does:
+   - starts Docker Desktop;
+   - creates `.env` with random secrets;
+   - offers once to install free local AI (Ollama, through Homebrew if you have it);
+   - builds Aria, retrying on interrupted downloads;
+   - opens http://localhost:3000.
+4. From Terminal in the Aria folder, `./aria.command stop`, `logs`, `status` and `update` cover the rest. `update` downloads the latest code and keeps your `.env`.
+
 ## Run without Docker (Windows)
 
 1. Download the project as a ZIP: https://github.com/siv151992-lang/MY-AI/archive/refs/heads/main.zip
